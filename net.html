@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>شبكات الحاسوب | منصة الامتياز V2</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { 
+            --primary: #0f172a; --secondary: #3b82f6; --accent: #f59e0b; 
+            --success: #10b981; --danger: #ef4444; --bg: #f8fafc; 
+            --dark: #1e293b; --muted: #64748b; --border: #e2e8f0; --shadow: 0 8px 20px rgba(0, 0, 0, 0.06); 
+            --glass-bg: rgba(255, 255, 255, 0.85);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: var(--dark); line-height: 1.6; padding-bottom: 60px; scroll-behavior: smooth; }
+        header { background: linear-gradient(135deg, var(--primary) 0%, #1e3a8a 100%); color: white; padding: 1.5rem 1rem; text-align: center; border-radius: 0 0 24px 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.12); margin-bottom: 25px; }
+        header h1 { font-size: 1.8rem; font-weight: 900; margin-bottom: 5px; }
+        .container { max-width: 800px; margin: 0 auto; padding: 0 15px; }
+        .view { display: none; animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .view.active { display: block; }
+        
+        /* العناوين والأزرار الرئيسية */
+        .section-title { font-size: 1.15rem; font-weight: 800; color: var(--primary); margin: 25px 0 15px; padding-bottom: 8px; border-bottom: 2px solid var(--border); display: flex; align-items: center; gap: 8px; }
+        .section-title.prof { color: var(--danger); border-bottom-color: #fecaca; }
+        .grid-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+        
+        .main-btn { background: white; border: 1px solid var(--border); border-radius: 14px; padding: 15px 10px; font-weight: 800; font-size: 0.95rem; color: var(--primary); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; box-shadow: var(--shadow); cursor: pointer; transition: 0.2s; text-align: center; }
+        .main-btn i { font-size: 1.8rem; color: var(--secondary); transition: 0.2s; }
+        .main-btn:hover { transform: translateY(-4px); border-color: var(--secondary); box-shadow: 0 12px 25px rgba(59, 130, 246, 0.15); }
+        .main-btn:hover i { transform: scale(1.1); }
+        
+        .prof-btn i { color: var(--danger); }
+        .prof-btn:hover { border-color: var(--danger); box-shadow: 0 12px 25px rgba(239, 68, 68, 0.15); }
+
+        /* شريط التنقل العلوي (قراءة) */
+        .top-nav { position: sticky; top: 10px; z-index: 100; background: var(--glass-bg); backdrop-filter: blur(12px); border-radius: 14px; padding: 12px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; border: 1px solid rgba(255,255,255,0.4); box-shadow: var(--shadow); }
+        .nav-btn { background: var(--bg); border: 1px solid var(--border); width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--primary); font-size: 1.1rem; transition: 0.2s; }
+        .nav-btn:hover { background: var(--border); }
+
+        /* ========= شريط الإحصائيات العصري (الاختبار) ========= */
+        .smart-stats-bar { position: sticky; top: 10px; z-index: 1000; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(16px); border-radius: 16px; padding: 15px; margin-bottom: 25px; border: 1px solid rgba(255,255,255,0.5); box-shadow: 0 10px 30px rgba(0,0,0,0.08); display: flex; flex-direction: column; gap: 12px; transition: 0.3s; }
+        .stats-top-row { display: flex; justify-content: space-between; align-items: center; }
+        .score-pill { background: #f1f5f9; padding: 6px 12px; border-radius: 10px; font-weight: 800; font-family: 'Montserrat'; display: flex; gap: 10px; border: 1px solid var(--border); }
+        .perc-text { font-size: 1.4rem; font-weight: 900; font-family: 'Montserrat'; color: var(--primary); }
+        .progress-track { width: 100%; height: 8px; background: #e2e8f0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--secondary), #8b5cf6); width: 0%; border-radius: 10px; transition: width 0.4s ease; }
+        
+        /* أدوات فلترة الاختبار */
+        .test-filters { display: flex; gap: 10px; margin-bottom: 20px; }
+        .filter-btn { flex: 1; padding: 10px; border-radius: 10px; border: none; font-weight: 800; font-size: 0.9rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 6px; color: white; transition: 0.2s; }
+        .f-prof { background: var(--primary); }
+        .f-shuffle { background: var(--accent); color: var(--primary); }
+
+        /* البطاقات وتنسيق الأسئلة */
+        .card { background: white; border-radius: 16px; padding: 20px; margin-bottom: 20px; border: 1px solid var(--border); box-shadow: var(--shadow); border-right: 5px solid var(--secondary); transition: 0.3s; }
+        .card.priority-1 { border-right-color: var(--danger); }
+        .card.answered { border-right-color: var(--success); background: #f8fafc; opacity: 0.85; }
+        .card.answered-wrong { border-right-color: var(--danger); background: #fef2f2; }
+        
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .badge { padding: 5px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; }
+        .badge.prof { background: #fee2e2; color: #991b1b; }
+        
+        .text-en { font-family: 'Montserrat', sans-serif; font-size: 1.1rem; font-weight: 700; direction: ltr; text-align: left; color: #1e293b; margin-bottom: 8px; }
+        .text-ar { font-size: 1.1rem; font-weight: 700; direction: rtl; text-align: right; color: #0369a1; display: none; }
+        .translated .text-en { display: none; }
+        .translated .text-ar { display: block; }
+        
+        /* الفراغات */
+        .blank-space { display: inline-block; min-width: 50px; border-bottom: 2px dashed #94a3b8; margin: 0 4px; color: transparent; text-align: center; }
+        .blank-space.revealed { color: var(--danger); font-weight: 900; border-bottom: 2px solid var(--danger); font-size: 1.15rem; }
+
+        /* الإطار الاحترافي Pro Frame */
+        .pro-frame { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 15px; }
+        .pro-controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 12px; }
+        .pro-btn { background: white; border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; cursor: pointer; color: var(--primary); display: flex; align-items: center; gap: 6px; transition: 0.2s; }
+        .pro-btn:hover:not(:disabled) { background: #e2e8f0; }
+        .trans-btn { background: #1e1b4b; color: white; border-color: #1e1b4b; width: 100%; justify-content: center; font-size: 1rem; }
+        .trans-btn i { color: #facc15; }
+
+        /* القوائم / المقارنات */
+        .points-list { list-style: none; padding: 0; }
+        .point-item { background: white; border: 1px solid var(--border); padding: 12px; border-radius: 10px; margin-bottom: 8px; display: none; align-items: flex-start; gap: 10px; }
+        .point-item.visible { display: flex; animation: fadeIn 0.3s ease; }
+        .point-num { font-family: 'Montserrat'; font-weight: 900; color: var(--secondary); background: #eff6ff; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 8px; flex-shrink: 0; }
+
+        /* محدد المحاضرات */
+        .lec-selector { background: white; padding: 20px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 15px; }
+        .lec-checkboxes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+        .checkbox-label { display: flex; align-items: center; gap: 10px; font-weight: 800; background: var(--bg); padding: 12px; border-radius: 10px; border: 1px solid var(--border); cursor: pointer; transition: 0.2s; }
+        .checkbox-label:hover { border-color: var(--secondary); }
+        .checkbox-label input { width: 20px; height: 20px; accent-color: var(--secondary); }
+        .start-test-btn { width: 100%; background: var(--success); color: white; padding: 15px; border: none; border-radius: 12px; font-weight: 900; font-size: 1.1rem; cursor: pointer; display: flex; justify-content: center; gap: 8px; align-items: center; }
+
+        /* أزرار التقييم في الاختبار */
+        .eval-btns { display: flex; gap: 10px; margin-top: 15px; }
+        .eval-btn { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: 900; color: white; cursor: pointer; font-size: 1rem; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .eval-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .eval-correct { background: var(--success); }
+        .eval-wrong { background: var(--danger); }
+
+        /* أزرار التليجرام والحقوق */
+        .tg-btn { display: flex; align-items: center; justify-content: center; gap: 8px; background: #0088cc; color: white; padding: 14px; border-radius: 12px; text-decoration: none; font-weight: 800; font-size: 1.05rem; margin: 25px 0 10px; transition: 0.3s; box-shadow: 0 4px 12px rgba(0, 136, 204, 0.2); }
+        .tg-btn:hover { background: #0077b5; transform: translateY(-2px); }
+        footer { margin-top: 30px; text-align: center; border-top: 2px dashed var(--border); padding: 25px 0; }
+        .dev-card { display: inline-block; background: white; padding: 15px 30px; border-radius: 15px; box-shadow: var(--shadow); font-weight: 800; line-height: 1.8; color: var(--primary); border: 1px solid var(--border); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>شبكات الحاسوب</h1>
+    <div style="font-weight: 700; opacity: 0.9;">المنصة التفاعلية الاحترافية | الامتحان النهائي</div>
+</header>
+
+<div class="container">
+    
+    <div id="home-view" class="view active">
+        
+        <div class="section-title prof"><i class="fa-solid fa-star"></i> قراءة (أسئلة الأستاذ فقط)</div>
+        <div class="grid-btns">
+            <button class="main-btn prof-btn" onclick="openMenu('read', 'blanks', true)"><i class="fa-solid fa-pen-clip"></i><span>الفراغات</span></button>
+            <button class="main-btn prof-btn" onclick="openMenu('read', 'points', true)"><i class="fa-solid fa-list-ol"></i><span>العدد والقوائم</span></button>
+            <button class="main-btn prof-btn" onclick="openMenu('read', 'defs', true)"><i class="fa-solid fa-book"></i><span>التعريفات</span></button>
+            <button class="main-btn prof-btn" onclick="openMenu('read', 'comps', true)"><i class="fa-solid fa-code-compare"></i><span>المقارنات</span></button>
+        </div>
+
+        <div class="section-title"><i class="fa-solid fa-book-open"></i> قراءة (جميع الأسئلة)</div>
+        <div class="grid-btns">
+            <button class="main-btn" onclick="openMenu('read', 'blanks', false)"><i class="fa-solid fa-pen-to-square"></i><span>الفراغات</span></button>
+            <button class="main-btn" onclick="openMenu('read', 'points', false)"><i class="fa-solid fa-list-check"></i><span>العدد والقوائم</span></button>
+            <button class="main-btn" onclick="openMenu('read', 'defs', false)"><i class="fa-solid fa-bookmark"></i><span>التعريفات</span></button>
+            <button class="main-btn" onclick="openMenu('read', 'comps', false)"><i class="fa-solid fa-code-compare"></i><span>المقارنات</span></button>
+            <button class="main-btn" style="grid-column: 1 / -1; background: #eff6ff; border-color: var(--secondary);" onclick="openGlobalAbbrevs()">
+                <i class="fa-solid fa-spell-check"></i><span>معاني الاختصارات (شامل)</span>
+            </button>
+        </div>
+
+        <div class="section-title" style="color: var(--success); border-color: #a7f3d0;"><i class="fa-solid fa-gamepad"></i> قسم الاختبارات الذكية</div>
+        <div class="grid-btns" style="margin-bottom: 20px;">
+            <button class="main-btn" style="border-color: var(--success);" onclick="openTestSelector('blanks')"><i class="fa-solid fa-pen-clip" style="color: var(--success);"></i><span>اختبار الفراغات</span></button>
+            <button class="main-btn" style="border-color: var(--success);" onclick="openTestSelector('points')"><i class="fa-solid fa-list-ol" style="color: var(--success);"></i><span>اختبار العدد</span></button>
+            <button class="main-btn" style="border-color: var(--success);" onclick="openTestSelector('defs')"><i class="fa-solid fa-book" style="color: var(--success);"></i><span>اختبار التعريفات</span></button>
+            <button class="main-btn" style="border-color: var(--success);" onclick="openTestSelector('comps')"><i class="fa-solid fa-code-compare" style="color: var(--success);"></i><span>اختبار المقارنات</span></button>
+        </div>
+
+        <a href="https://t.me/dx3ee" target="_blank" class="tg-btn"><i class="fa-brands fa-telegram fa-xl"></i> انضم لكروب القناة على تيليجرام</a>
+        <footer>
+            <p style="color: var(--muted); font-weight: 700; margin-bottom: 10px;">تصميم وتطوير برمجيات المنصة:</p>
+            <div class="dev-card">طارق احمد سعيد<br>ابراهيم محمود حسين<br>علي حمد صالح</div>
+        </footer>
+    </div>
+
+    <div id="menu-view" class="view">
+        <div class="top-nav">
+            <button class="nav-btn" onclick="goHome()"><i class="fa-solid fa-arrow-right"></i></button>
+            <div id="menu-title" style="font-weight: 800; font-size: 1.1rem; color: var(--primary);">اختيار المحاضرة</div>
+            <div style="width:38px"></div>
+        </div>
+        
+        <div id="test-selector-ui" class="lec-selector" style="display: none;">
+            <div style="font-weight: 900; font-size: 1.1rem; color: var(--primary); text-align: center;"><i class="fa-solid fa-bullseye"></i> حدد المحاضرات لاختبارك:</div>
+            <div class="lec-checkboxes" id="lec-checkboxes">
+                </div>
+            <button class="start-test-btn" onclick="startTest()"><i class="fa-solid fa-rocket"></i> انطلق في الاختبار</button>
+        </div>
+
+        <div class="grid-btns" id="lec-btns-ui" style="display: none; grid-template-columns: 1fr;">
+            </div>
+    </div>
+
+    <div id="content-view" class="view">
+        
+        <div class="top-nav" id="read-nav">
+            <button class="nav-btn" onclick="goHome()"><i class="fa-solid fa-house"></i></button>
+            <div id="content-title" style="font-weight: 900; font-size: 1rem; color: var(--primary);">المحتوى</div>
+            <button class="nav-btn" onclick="goBack('menu-view')"><i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+
+        <div id="test-smart-stats" class="smart-stats-bar" style="display: none;">
+            <div class="stats-top-row">
+                <div class="score-pill">
+                    <span style="color: var(--success);"><i class="fa-solid fa-check"></i> <span id="stat-c">0</span></span>
+                    <span style="color: var(--border);">|</span>
+                    <span style="color: var(--danger);"><i class="fa-solid fa-xmark"></i> <span id="stat-w">0</span></span>
+                </div>
+                <div style="font-weight: 800; font-size: 0.95rem; color: var(--dark);">
+                    أنجزت <span id="stat-answered">0</span> من <span id="stat-total">0</span>
+                </div>
+                <div class="perc-text" id="stat-percent" style="color: var(--primary);">0%</div>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="stat-progress-bar"></div>
+            </div>
+            <div class="test-filters">
+                <button class="filter-btn f-prof" id="filter-btn" onclick="toggleTestFilter()"><i class="fa-solid fa-filter"></i> <span id="filter-text">أسئلة الأستاذ فقط</span></button>
+                <button class="filter-btn f-shuffle" onclick="shuffleAndRenderTest()"><i class="fa-solid fa-shuffle"></i> إعادة الخلط</button>
+            </div>
+        </div>
+
+        <div id="question-container"></div>
+    </div>
+
+</div>
+
+<script>
+// =========================================================================
+// 🗄️ DATABASE - THE DATA LAYER (PART 1)
+// =========================================================================
+// =========================================================================
+// 🗄️ DATABASE - THE DATA LAYER (PART 1: Abbrevs, Lec 1, Lec 2)
+// Priority 1: أستاذ | Priority 2: مهم مقترح | Priority 3: قوائم وعامة
+// =========================================================================
+const DB = {
+    abbrevs: [
+        { en: "NIC", ar: "بطاقة واجهة الشبكة (Network Interface Card)" },
+        { en: "NOS", ar: "نظام تشغيل الشبكة (Network Operating System)" },
+        { en: "LAN", ar: "الشبكة المحلية (Local Area Network)" },
+        { en: "WAN", ar: "الشبكة واسعة النطاق (Wide Area Network)" },
+        { en: "POP", ar: "نقطة التواجد (Point of Presence)" },
+        { en: "HFC", ar: "الألياف المحورية الهجينة (Hybrid Fiber-Coax)" },
+        { en: "POS", ar: "نقطة البيع (Point-of-Sale)" },
+        { en: "ISP", ar: "مزود خدمة الإنترنت (Internet Service Provider)" },
+        { en: "OSI", ar: "الترابط بين الأنظمة المفتوحة (Open System Interconnection)" },
+        { en: "QOS", ar: "جودة الخدمة (Quality Of Service)" },
+        { en: "PDU", ar: "وحدة بيانات البروتوكول (Protocol Data Unit)" },
+        { en: "TCP", ar: "بروتوكول التحكم في الإرسال (Transmission Control Protocol)" },
+        { en: "IP", ar: "بروتوكول الإنترنت (Internet Protocol)" }
+    ],
+    
+    lec1: { title: "المحاضرة 1",
+        blanks: [
+            { en: "A network consist of two or more ___.", ar: "الشبكة تتكون من اثنين أو أكثر من (حواسيب).", ans: "computer(s)", priority: 1 },
+            { en: "LAN: a network serving a ___.", ar: "الـ LAN: شبكة تخدم (منطقة جغرافية صغيرة).", ans: "local area / small geographic area", priority: 1 },
+            { en: "WAN stand for ___.", ar: "الـ WAN اختصار لـ (شبكة واسعة النطاق).", ans: "Wide Area Network", priority: 1 },
+            { en: "Communication devices used to transfer data from ___ to ___.", ar: "أجهزة الاتصال تُستخدم لنقل البيانات من (جهاز) إلى (جهاز).", ans: "device, device", priority: 1 },
+            { en: "Communication devices used to transfer analog ___ to digital.", ar: "أجهزة الاتصال تُستخدم لتحويل الإشارة (التناظرية) إلى رقمية.", ans: "signal", priority: 1 },
+            { en: "Communication devices used to ___ data to signals.", ar: "أجهزة الاتصال تُستخدم لـ (تحويل) البيانات إلى إشارات.", ans: "convert", priority: 1 },
+            { en: "LAN hardware is ___.", ar: "الأجهزة المادية لـ LAN هي (كرت واجهة الشبكة NIC).", ans: "network interface card (NIC)", priority: 1 },
+            { en: "___ Connect two or more LAN.", ar: "(الراوترات) تربط شبكتين أو أكثر من LAN.", ans: "Routers", priority: 1 },
+            { en: "File server is ___ computer.", ar: "سيرفر الملفات هو حاسوب (عالي السرعة).", ans: "high speed", priority: 1 },
+            { en: "LAN software is ___.", ar: "برنامج LAN هو (نظام تشغيل الشبكة NOS).", ans: "network operating system (NOS)", priority: 1 },
+            { en: "Advantages of networks ___ hardware cost.", ar: "من مميزات الشبكات (تقليل) تكلفة الأجهزة.", ans: "Reduced", priority: 1 },
+            { en: "Disadvantage of networks ___ of autonomy.", ar: "من عيوب الشبكات (فقدان) الاستقلالية.", ans: "Loss", priority: 1 },
+            { en: "We can classify networks based on ___.", ar: "يمكننا تصنيف الشبكات بناءً على (حجم الشبكة والطوبولوجيا).", ans: "network size and topology", priority: 1 }
+        ],
+        points: [
+            { qEn: "List communication devices.", qAr: "اذكر أجهزة الاتصال.", pts: [
+                {en: "Computers", ar: "الحواسيب"}, {en: "Modems", ar: "المودمات"}, 
+                {en: "Routers", ar: "الراوترات"}, {en: "Switches", ar: "السويتشات"}, 
+                {en: "Wireless access points", ar: "نقاط الوصول اللاسلكية"}, {en: "Network Interface Cards (NIC)", ar: "كروت واجهة الشبكة"}
+            ], priority: 1 },
+            { qEn: "List the internet elements (Network structure).", qAr: "اذكر عناصر/مكونات الإنترنت (الشبكة).", pts: [
+                {en: "Hosts", ar: "المضيفات"}, {en: "Links", ar: "الوصلات"}, 
+                {en: "Routers", ar: "الراوترات"}, {en: "Switches", ar: "السويتشات"}, {en: "Protocols", ar: "البروتوكولات"}
+            ], priority: 1 },
+            { qEn: "How we can classify networks?", qAr: "كيف يمكننا تصنيف الشبكات؟", pts: [
+                {en: "Based on transmission media: Wired and Wireless", ar: "حسب وسائط النقل: سلكية ولاسلكية"},
+                {en: "Based on network size: LAN, WAN, MAN", ar: "حسب حجم الشبكة: LAN، WAN، MAN"},
+                {en: "Based on management method: Peer-to-peer and Client/Server", ar: "حسب الإدارة: نظير لنظير وعميل/خادم"},
+                {en: "Based on topology: Bus, Star, Ring", ar: "حسب الهيكلية: الناقل، النجمة، الحلقة"}
+            ], priority: 1 },
+            { qEn: "List the tasks of a network administrator.", qAr: "اذكر مهام مدير الشبكة.", pts: [
+                {en: "Install", ar: "التثبيت"}, {en: "Maintain", ar: "الصيانة"}, {en: "Support", ar: "الدعم"}, 
+                {en: "Interact with users", ar: "التفاعل مع المستخدمين"}, {en: "Troubleshoot problems", ar: "حل المشاكل"}
+            ], priority: 3 },
+            { qEn: "List the advantages of networks.", qAr: "اذكر مميزات الشبكات.", pts: [
+                {en: "Reduced hardware costs", ar: "تقليل تكاليف الأجهزة"}, {en: "Application sharing", ar: "مشاركة التطبيقات"}, 
+                {en: "Sharing information resources", ar: "مشاركة موارد المعلومات"}, {en: "Centralized data management", ar: "إدارة البيانات المركزية"}, {en: "Connecting people", ar: "ربط الناس"}
+            ], priority: 3 },
+            { qEn: "List the disadvantages of networks.", qAr: "اذكر عيوب الشبكات.", pts: [
+                {en: "Loss of autonomy", ar: "فقدان الاستقلالية"}, {en: "Lack of privacy", ar: "قلة الخصوصية"}, 
+                {en: "Security threats", ar: "التهديدات الأمنية"}, {en: "Loss of productivity", ar: "فقدان الإنتاجية"}
+            ], priority: 3 }
+        ],
+        defs: [
+            { termEn: "Computer Network", termAr: "شبكة الحاسوب", defEn: "Two or more computers linked together to exchange data and share resources.", defAr: "اثنان أو أكثر من الحواسيب المرتبطة معاً لتبادل البيانات ومشاركة الموارد.", priority: 2 },
+            { termEn: "Communication Devices", termAr: "أجهزة الاتصال", defEn: "Devices that convert data into signals and transform data from analog to digital and back.", defAr: "أجهزة تحوّل البيانات إلى إشارات ومن تناظرية إلى رقمية والعكس.", priority: 2 },
+            { termEn: "Workstation (Client)", termAr: "محطة العمل (العميل)", defEn: "A computer connected to a network, contains a Network Interface Card (NIC).", defAr: "حاسوب متصل بالشبكة، يحتوي على كرت واجهة الشبكة (NIC).", priority: 2 },
+            { termEn: "Router", termAr: "الراوتر", defEn: "Connects two or more LANs or WANs and determines the best path to route data.", defAr: "يربط شبكتين أو أكثر ويحدد أفضل مسار لتوجيه البيانات.", priority: 2 },
+            { termEn: "File Server", termAr: "سيرفر الملفات", defEn: "High capacity, high speed computer with a large hard drive and a network operating system (NOS).", defAr: "حاسوب عالي السعة والسرعة يحتوي على نظام تشغيل الشبكة (NOS).", priority: 2 }
+        ],
+        comps: [
+            { qEn: "Difference between LAN and WAN?", qAr: "ما الفرق بين LAN و WAN؟", pts: [
+                {en: "LAN: small geographic area (room, building, campus)", ar: "LAN: منطقة جغرافية صغيرة (غرفة، مبنى، حرم جامعي)"},
+                {en: "WAN: large geographic area (cities, countries)", ar: "WAN: منطقة جغرافية كبيرة (مدن، دول)"}
+            ], priority: 2 },
+            { qEn: "Difference between router and switch?", qAr: "ما الفرق بين الراوتر والسويتش؟", pts: [
+                {en: "Router: connects different networks (LANs/WANs)", ar: "الراوتر: يربط شبكات مختلفة."},
+                {en: "Switch: works inside one LAN", ar: "السويتش: يعمل داخل شبكة LAN واحدة."}
+            ], priority: 2 }
+        ]
+    },
+    
+    lec2: { title: "المحاضرة 2",
+        blanks: [
+            { en: "LAN is limited by ___ and ___.", ar: "الـ LAN محدودة بـ (عدد الحواسيب) و (المسافة المغطاة).", ans: "number of computers, distance covered", priority: 2 },
+            { en: "LAN serves a ___ within an organization.", ar: "الـ LAN تخدم (قسماً) داخل منظمة.", ans: "department", priority: 2 },
+            { en: "NIC is inserted into a computer's ___ slot.", ar: "الـ NIC يتم تركيبه في (فتحة التوسعة) في الحاسوب.", ans: "expansion", priority: 2 },
+            { en: "WANs are similar to ___ telephone systems.", ar: "الـ WANs مشابهة لأنظمة الهاتف (بعيدة المدى).", ans: "long-distance", priority: 2 },
+            { en: "The local access number in WAN is called ___.", ar: "رقم الوصول المحلي في الـ WAN يُسمى (نقطة التواجد POP).", ans: "Point of Presence (POP)", priority: 2 },
+            { en: "Long-distance trunk lines in WAN are called ___.", ar: "خطوط الاتصال بعيدة المدى في الـ WAN تُسمى (العمود الفقري).", ans: "backbones", priority: 2 },
+            { en: "Cable TV companies use ___ cable to deliver broadband data services.", ar: "شركات تلفزيون الكابل تستخدم كابل (محوري) لتوصيل الخدمات.", ans: "coaxial", priority: 2 },
+            { en: "In HFC, ___ cable is used to connect to subscribers' buildings.", ar: "في الـ HFC، يُستخدم كابل (الألياف البصرية) للاتصال بمباني المشتركين.", ans: "fiber-optic", priority: 2 }
+        ],
+        points: [
+            { qEn: "List LAN characteristics.", qAr: "اذكر خصائص شبكة LAN.", pts: [
+                {en: "Small network, short distance", ar: "شبكة صغيرة، مسافة قصيرة"},
+                {en: "Limited by number of computers and distance covered", ar: "محدودة بعدد الحواسيب والمسافة"},
+                {en: "Usually one kind of technology throughout the LAN", ar: "عادةً نوع تكنولوجيا واحد في الشبكة"},
+                {en: "Serves a department within an organization", ar: "تخدم قسماً داخل منظمة"}
+            ], priority: 1 },
+            { qEn: "Explain the applications of WAN.", qAr: "اشرح تطبيقات الـ WAN.", pts: [
+                {en: "LAN-to-LAN: Connects company branches in different locations", ar: "ربط LAN بـ LAN للفروع في مواقع مختلفة"},
+                {en: "Transaction Acquisition: Sends transaction info instantly", ar: "الحصول على المعاملات الفورية"},
+                {en: "Point-of-Sale (POS): Cash registers send sales data", ar: "نقطة البيع (POS) لإرسال بيانات المبيعات"}
+            ], priority: 2 },
+            { qEn: "List the types of LANs.", qAr: "اذكر أنواع شبكات LAN.", pts: [
+                {en: "Peer-to-peer", ar: "نظير لنظير (Peer-to-peer)"}, {en: "Client-server", ar: "عميل-خادم (Client-server)"}
+            ], priority: 3 },
+            { qEn: "Give examples of LAN.", qAr: "اذكر أمثلة على شبكة LAN.", pts: [
+                {en: "Network inside the Student Computer Room", ar: "الشبكة داخل غرفة حواسيب الطلاب"}, {en: "Network inside your home", ar: "الشبكة داخل المنزل"}
+            ], priority: 3 },
+            { qEn: "Give examples of WAN.", qAr: "اذكر أمثلة على WAN.", pts: [
+                {en: "Network of our Campus", ar: "شبكة الحرم الجامعي"}, {en: "Internet", ar: "الإنترنت"}
+            ], priority: 3 }
+        ],
+        defs: [
+            { termEn: "LAN", termAr: "الشبكة المحلية", defEn: "Local Area Network serving a single organization (home, building, campus).", defAr: "شبكة تخدم منظمة واحدة كمنزل أو مبنى.", priority: 2 },
+            { termEn: "LAN Hardware (NIC)", termAr: "الأجهزة المادية (NIC)", defEn: "Network Interface Card provides the connection between the computer and the network.", defAr: "يوفر الاتصال بين الحاسوب والشبكة ويتم تركيبه في فتحة التوسعة.", priority: 2 },
+            { termEn: "LAN Software", termAr: "برمجيات LAN", defEn: "Operating system that supports networking (Unix, Linux, Windows).", defAr: "نظام تشغيل يدعم الشبكات.", priority: 2 },
+            { termEn: "WAN", termAr: "الشبكة الواسعة", defEn: "Connects LANs separated by geographic distance, covers large areas.", defAr: "تربط شبكات LAN المنفصلة وتغطي مناطق كبيرة.", priority: 2 },
+            { termEn: "Backbone", termAr: "العمود الفقري", defEn: "Long-distance trunk lines that connect different parts of the WAN.", defAr: "خطوط اتصال بعيدة المدى تربط أجزاء مختلفة من شبكة WAN.", priority: 2 },
+            { termEn: "Broadband Cable Network", termAr: "شبكة الكابل عريضة النطاق", defEn: "A WAN where cable TV companies use coaxial cables (Example: HFC).", defAr: "تستخدمها شركات الكابل لتوصيل البيانات (مثل: HFC).", priority: 2 }
+        ],
+        comps: []
+    },
+        lec3: { title: "المحاضرة 3",
+        blanks: [
+            { en: "Peer-to-peer is ___ type.", ar: "الند للند (Peer-to-peer) هو نوع من (الشبكات).", ans: "networking", priority: 1 },
+            { en: "Client-server is ___ type.", ar: "العميل-خادم (Client-server) هو نوع من (الشبكات).", ans: "Networking", priority: 1 },
+            { en: "Wireless is ___.", ar: "اللاسلكي هو (بدون كابل).", ans: "without cable", priority: 1 },
+            { en: "The physical layout of LAN called ___.", ar: "التخطيط المادي لشبكة LAN يُسمى (الطوبولوجيا).", ans: "topology", priority: 1 },
+            { en: "In ring ___ all computers are attached in circular arrangement.", ar: "في (الطوبولوجيا) الحلقية، جميع الحواسيب مرتبة بشكل دائري.", ans: "topology", priority: 1 },
+            { en: "Bus topology simple and ___.", ar: "الطوبولوجيا الناقلة (Bus) بسيطة و (منخفضة التكلفة).", ans: "low cost", priority: 1 },
+            { en: "Bus topology called ___.", ar: "الطوبولوجيا الناقلة (Bus) تُسمى (الجذع).", ans: "trunk", priority: 1 },
+            { en: "Star topology contain ___.", ar: "الطوبولوجيا النجمية (Star) تحتوي على (موزع/Hub).", ans: "hub", priority: 1 },
+            { en: "In peer-to-peer networks, all computers are treated as ___.", ar: "في شبكات الند للند، جميع الحواسيب تُعامل كـ (متساوية).", ans: "equal", priority: 2 },
+            { en: "In peer-to-peer networks, there are no ___.", ar: "في شبكات الند للند، لا يوجد (سيرفرات ملفات).", ans: "file servers", priority: 2 },
+            { en: "Peer-to-peer is appropriate for ___ or less users.", ar: "الند للند مناسبة لـ (10) مستخدمين أو أقل.", ans: "10", priority: 2 },
+            { en: "Typical corporate networks are ___.", ar: "شبكات الشركات النموذجية هي (عميل-خادم).", ans: "client-server", priority: 2 },
+            { en: "In client-server networks, clients send ___ to servers.", ar: "في شبكات العميل-خادم، العملاء يرسلون (طلبات) للسيرفرات.", ans: "requests", priority: 2 },
+            { en: "Topologies resolve the problem of ___.", ar: "الطوبولوجيات تحل مشكلة (التنافس/Contention).", ans: "contention", priority: 2 },
+            { en: "Bus topology is a ___ topology where computers only listen.", ar: "الناقل هي طوبولوجيا (سلبية) حيث الحواسيب فقط تستمع.", ans: "passive", priority: 2 },
+            { en: "Bus topology uses a ___ cable.", ar: "الطوبولوجيا الناقلة تستخدم كابل (محوري).", ans: "coaxial", priority: 2 },
+            { en: "In ring topology, every computer serves as a ___ to boost signals.", ar: "في الحلقة، كل حاسوب يعمل كـ (معيد إشارة) لتقوية الإشارات.", ans: "repeater", priority: 2 },
+            { en: "The typical way to send data in ring topology is ___.", ar: "الطريقة المعتادة لإرسال البيانات في الحلقة هي (تمرير الرمز).", ans: "token passing", priority: 2 },
+            { en: "Internet is a global mesh of ___ networks.", ar: "الإنترنت هو شبكة عالمية من الشبكات (المترابطة).", ans: "interconnected", priority: 2 },
+            { en: "Internet links can be ___ or ___.", ar: "وصلات الإنترنت يمكن أن تكون (سلكية) أو (لاسلكية).", ans: "wired, wireless", priority: 2 }
+        ],
+        points: [
+            { qEn: "List peer-to-peer network features.", qAr: "اذكر مميزات شبكة Peer-to-peer.", pts: [
+                {en: "All computers are equal", ar: "جميع الحواسيب متساوية"},
+                {en: "No file servers", ar: "لا يوجد سيرفرات ملفات"},
+                {en: "Users decide what files to share", ar: "المستخدمون يقررون ما يشاركونه"},
+                {en: "Easy to set up", ar: "سهلة الإعداد"},
+                {en: "Not for networks with many computers", ar: "غير مناسبة للشبكات الكبيرة"}
+            ], priority: 1 },
+            { qEn: "List Client-Server network features.", qAr: "اذكر مميزات شبكة Client-Server.", pts: [
+                {en: "Used in corporate networks", ar: "تُستخدم في شبكات الشركات"},
+                {en: "Requires file servers, clients, and NOS", ar: "تحتاج سيرفرات ملفات، عملاء، ونظام تشغيل"},
+                {en: "Clients send requests for programs/data", ar: "العملاء يرسلون طلبات للبرامج والبيانات"}
+            ], priority: 1 },
+            { qEn: "Explain network topology / List topology types.", qAr: "اشرح طوبولوجيا الشبكة / اذكر أنواعها.", pts: [
+                {en: "Bus Topology: All computers connected to one main cable. Simple, low cost.", ar: "الناقل (Bus): جميع الحواسيب متصلة بكابل رئيسي واحد. بسيطة ومنخفضة التكلفة."},
+                {en: "Star Topology: All computers connected to a central hub.", ar: "النجمة (Star): جميع الحواسيب متصلة بموزع (Hub) مركزي."},
+                {en: "Ring Topology: All computers connected in circular arrangement.", ar: "الحلقة (Ring): جميع الحواسيب متصلة بشكل دائري."}
+            ], priority: 1 },
+            { qEn: "List the advantages of peer-to-peer networks.", qAr: "اذكر مميزات شبكة Peer-to-peer.", pts: [
+                {en: "Low cost", ar: "تكلفة قليلة"}, {en: "Simple to configure", ar: "سهلة التهيئة"}, {en: "Full access for users", ar: "صلاحية كاملة للمستخدمين"}
+            ], priority: 3 },
+            { qEn: "List the disadvantages of peer-to-peer networks.", qAr: "اذكر عيوب شبكة Peer-to-peer.", pts: [
+                {en: "Resource duplication", ar: "تكرار الموارد"}, {en: "Difficult to maintain security", ar: "صعوبة الحفاظ على الأمان"}, {en: "Difficult to handle uneven loading", ar: "صعوبة التعامل مع الأحمال غير المتساوية"}
+            ], priority: 3 },
+            { qEn: "List the advantages of client/server networks.", qAr: "اذكر مميزات شبكة Client/Server.", pts: [
+                {en: "Central control of resources", ar: "تحكم مركزي بالموارد"}, {en: "Easy backup and fault tolerance", ar: "نسخ احتياطي سهل وتحمل الأعطال"}, 
+                {en: "Enhanced security", ar: "أمان معزز"}, {en: "Supports many users", ar: "تدعم عدداً كبيراً من المستخدمين"}
+            ], priority: 3 },
+            { qEn: "List the disadvantages of client/server networks.", qAr: "اذكر عيوب شبكة Client/Server.", pts: [
+                {en: "High server cost", ar: "تكلفة عالية للسيرفرات"}, {en: "Needs an expert", ar: "تحتاج خبير"}, {en: "Single point of failure", ar: "نقطة فشل واحدة"}
+            ], priority: 3 }
+        ],
+        defs: [
+            { termEn: "Peer-to-Peer Network", termAr: "شبكة الند للند", defEn: "All computers are equal (no servers), easy to set up, best for home.", defAr: "جميع الحواسيب متساوية (بدون سيرفر)، سهلة الإعداد لشبكات المنزل.", priority: 2 },
+            { termEn: "Client-Server Network", termAr: "شبكة عميل/خادم", defEn: "Corporate network with central servers, clients request services.", defAr: "شبكة شركات بسيرفرات مركزية، العملاء يطلبون الخدمات.", priority: 2 },
+            { termEn: "Topology", termAr: "الطوبولوجيا", defEn: "The physical layout of a LAN.", defAr: "التخطيط المادي لشبكة LAN.", priority: 2 },
+            { termEn: "Contention", termAr: "التنافس", defEn: "A problem when multiple users try to access the LAN at the same time causing collisions.", defAr: "مشكلة تحدث عند محاولة عدة مستخدمين الوصول للشبكة بنفس الوقت.", priority: 2 },
+            { termEn: "Bus Topology", termAr: "طوبولوجيا الناقل", defEn: "Simple and low-cost, uses one main cable, passive (computers listen).", defAr: "بسيطة ورخيصة، تستخدم كابل رئيسي واحد (سلبية).", priority: 2 },
+            { termEn: "Star Topology", termAr: "الطوبولوجيا النجمية", defEn: "Each computer connects to a central hub, if hub fails entire network fails.", defAr: "كل حاسوب يتصل بموزع مركزي، تعطله يعطل الشبكة كاملة.", priority: 2 },
+            { termEn: "Ring Topology", termAr: "الطوبولوجيا الحلقية", defEn: "Computers connected circularly, uses token passing, each acts as repeater.", defAr: "الحواسيب متصلة دائرياً، تستخدم تمرير الرمز ومعيد الإشارة.", priority: 2 },
+            { termEn: "Token Passing", termAr: "تمرير الرمز", defEn: "A method to send data in ring topology where only the token holder can send.", defAr: "طريقة لإرسال البيانات في الحلقة لمن يملك الرمز فقط.", priority: 2 },
+            { termEn: "Internet", termAr: "الإنترنت", defEn: "A global mesh of interconnected networks (connects LANs and WANs).", defAr: "شبكة عالمية مترابطة تجمع شبكات الـ LAN والـ WAN.", priority: 2 }
+        ],
+        comps: [
+            { qEn: "Compare Peer-to-Peer vs Client-Server (Usage & Setup).", qAr: "مقارنة الند للند والعميل/خادم (الاستخدام والإعداد)", pts: [
+                {en: "Peer-to-Peer: 10 or less users, home networks, no servers, easy setup.", ar: "الند للند: 10 مستخدمين أو أقل، للمنازل، بلا خوادم، إعداد سهل."},
+                {en: "Client-Server: Many users, corporate networks, needs file servers/expert.", ar: "عميل/خادم: مستخدمين كثر، للشركات، تحتاج خوادم وخبراء."}
+            ], priority: 2 },
+            { qEn: "What are the components needed to build a Bus Topology?", qAr: "ما هي المكونات اللازمة لبناء الطوبولوجيا الناقلة (Bus)؟", pts: [
+                {en: "Coaxial cable", ar: "كابل محوري (Coaxial)"}, {en: "BNC T-Connector", ar: "موصل BNC T-Connector"}, {en: "Network Card (NIC)", ar: "كرت الشبكة (NIC)"}
+            ], priority: 3 }
+        ]
+    },
+
+    lec5: { title: "المحاضرة 5",
+        blanks: [
+            { en: "Transmission mode are 1.___, 2.___, 3.___.", ar: "أنماط الإرسال هي (Simplex, Half duplex, Full duplex).", ans: "Simplex, Half duplex, Full duplex", priority: 1 },
+            { en: "Simplex communication is ___.", ar: "اتصال Simplex هو (أحادي الاتجاه).", ans: "unidirectional", priority: 1 },
+            { en: "Full-duplex both station can transmit and receive (Yes/No)?", ar: "في Full-duplex يمكن الإرسال والاستقبال بنفس الوقت؟ (نعم).", ans: "Yes", priority: 1 },
+            { en: "In half-duplex each station can both transmit and receive (Yes/No)?", ar: "في Half-duplex يمكن الإرسال والاستقبال؟ (نعم، ليس بنفس الوقت).", ans: "Yes", priority: 1 },
+            { en: "The two keys of network core functions are 1.___, 2.___.", ar: "الأساسيات لنواة الشبكة هما (التوجيه والتمرير).", ans: "Routing, Forwarding", priority: 1 },
+            { en: "Packet switching host break application layer messages into ___.", ar: "في تبديل الحزم، المضيف يقسم الرسائل إلى (حزم).", ans: "packets", priority: 1 },
+            { en: "In circuit switching electronic switch ___ and maintain the connection.", ar: "في تبديل الدوائر، المفاتيح (تنشئ) وتحافظ على الاتصال.", ans: "establish", priority: 1 },
+            { en: "Electronic switches ___ and ___ the connection.", ar: "المفاتيح الإلكترونية (تنشئ) و (تحافظ) على الاتصال.", ans: "establish, maintain", priority: 1 },
+            { en: "Router used to examine the packet and then ___ to destination.", ar: "الراوتر يفحص الحزمة ثم (يرسلها) للوجهة.", ans: "send them", priority: 1 },
+            { en: "Store and forward are entire packet must arrive ___ it can be transmitted.", ar: "في التخزين والتمرير، يجب أن تصل الحزمة (إلى الراوتر قبل) إرسالها.", ans: "at router before", priority: 1 },
+            { en: "Four source of packet delay are: 1.___, 2.___, 3.___, 4.___.", ar: "مصادر التأخير 4: (المعالجة، الانتظار، الإرسال، الانتشار).", ans: "Processing, Queuing, Transmission, Propagation", priority: 1 },
+            { en: "d_nodal = ___", ar: "معادلة d_nodal هي (d_proc + d_queue + d_trans + d_prop).", ans: "d_proc + d_queue + d_trans + d_prop", priority: 1 },
+            { en: "Transmission mode defines the ___ of signal flow between two linked devices.", ar: "نمط الإرسال يحدد (اتجاه) تدفق الإشارة.", ans: "direction", priority: 2 },
+            { en: "Routing determines source-destination ___ taken by packets.", ar: "التوجيه يحدد (المسار) الذي تأخذه الحزم.", ans: "route", priority: 2 },
+            { en: "Forwarding moves packets from router's input link to appropriate ___ link.", ar: "التمرير ينقل الحزم من المدخل إلى (المخرج) المناسب.", ans: "output", priority: 2 },
+            { en: "In circuit switching, networks create an ___ circuit between sender and receiver.", ar: "تبديل الدوائر ينشئ دائرة (من طرف لطرف).", ans: "end-to-end", priority: 2 },
+            { en: "In packet switching, messages are divided into ___ data units called packets.", ar: "في تبديل الحزم، تُقسم الرسائل لوحدات بيانات (ثابتة الحجم).", ans: "fixed-size", priority: 2 },
+            { en: "Packets are ___ and addressed to the receiving computer.", ar: "الحزم (مُرقّمة) ومعنونة للمستقبل.", ans: "numbered", priority: 2 },
+            { en: "If arrival rate exceeds transmission rate, packets will ___.", ar: "إذا تجاوز معدل الوصول الإرسال، الحزم (تنتظر/queue).", ans: "queue / wait", priority: 2 },
+            { en: "Packets can be ___ if memory (buffer) fills up.", ar: "الحزم يمكن أن (تُفقد/تسقط) إذا امتلأت الذاكرة.", ans: "dropped / lost", priority: 2 },
+            { en: "Queue (buffer) has ___ capacity.", ar: "الطابور يملك سعة (محدودة).", ans: "finite", priority: 2 },
+            { en: "Transmission delay formula: d_trans = ___", ar: "معادلة تأخير الإرسال: d_trans = (L/R).", ans: "L/R", priority: 2 },
+            { en: "Propagation delay formula: d_prop = ___", ar: "معادلة تأخير الانتشار: d_prop = (d/s).", ans: "d/s", priority: 2 }
+        ],
+        points: [
+            { qEn: "List the four sources of packet delay.", qAr: "اذكر المصادر الأربعة لتأخير الحزم.", pts: [
+                {en: "Processing delay (d_proc)", ar: "تأخير المعالجة"}, {en: "Queuing delay (d_queue)", ar: "تأخير الطابور/الانتظار"},
+                {en: "Transmission delay (d_trans)", ar: "تأخير النقل/الإرسال"}, {en: "Propagation delay (d_prop)", ar: "تأخير الانتشار"}
+            ], priority: 1 },
+            { qEn: "List the types of transmission modes.", qAr: "اذكر أنواع أنماط الإرسال.", pts: [
+                {en: "Simplex", ar: "مفرد أحادي"}, {en: "Half duplex", ar: "نصف مزدوج"}, {en: "Full duplex", ar: "مزدوج كامل"}
+            ], priority: 3 },
+            { qEn: "List the advantages of Circuit Switching.", qAr: "اذكر مميزات تبديل الدوائر.", pts: [
+                {en: "Good for voice and real-time transmission", ar: "جيد للصوت والإرسال الفوري"}, {en: "No delivery delays", ar: "لا توجد تأخيرات تسليم"}
+            ], priority: 3 },
+            { qEn: "List the disadvantages of Circuit Switching.", qAr: "اذكر عيوب تبديل الدوائر.", pts: [
+                {en: "Costly", ar: "مكلف"}, {en: "Requires a direct electrical connection", ar: "يتطلب اتصال كهربائي مباشر"}
+            ], priority: 3 },
+            { qEn: "List the advantages of Packet Switching.", qAr: "اذكر مميزات تبديل الحزم.", pts: [
+                {en: "Efficient", ar: "فعّال"}, {en: "Less expensive and reliable", ar: "أقل تكلفة وموثوق"}, {en: "Works even if part of network is down", ar: "يعمل حتى لو تعطل جزء من الشبكة"}
+            ], priority: 3 },
+            { qEn: "List the disadvantages of Packet Switching.", qAr: "اذكر عيوب تبديل الحزم.", pts: [
+                {en: "Delays in receiving packets", ar: "تأخيرات في استلام الحزم"}, {en: "Not ideal for real-time voice", ar: "غير مثالي للاتصال الصوتي الفوري"}
+            ], priority: 3 }
+        ],
+        defs: [
+            { termEn: "Simplex Communication", termAr: "اتصال Simplex", defEn: "Communication is unidirectional (one-way). Example: keyboards.", defAr: "اتصال أحادي الاتجاه. مثال: لوحة المفاتيح.", priority: 2 },
+            { termEn: "Half-Duplex", termAr: "اتصال Half-Duplex", defEn: "Each station can transmit and receive, but not at the same time.", defAr: "كل محطة ترسل وتستقبل، لكن ليس بنفس الوقت.", priority: 2 },
+            { termEn: "Full-Duplex", termAr: "اتصال Full-Duplex", defEn: "Both stations can transmit and receive simultaneously.", defAr: "كلا المحطتين ترسلان وتستقبلان بنفس الوقت.", priority: 2 },
+            { termEn: "Routing", termAr: "التوجيه", defEn: "Finds the best path from source to destination.", defAr: "يجد أفضل مسار من المصدر للوجهة.", priority: 2 },
+            { termEn: "Forwarding", termAr: "التمرير", defEn: "Moves packets from input to output link in a router.", defAr: "ينقل الحزم من المدخل للمخرج في الراوتر.", priority: 2 },
+            { termEn: "Circuit Switching", termAr: "تبديل الدوائر", defEn: "A circuit (path) is set up before sending, connection is reserved.", defAr: "يتم إعداد مسار وحجزه قبل إرسال البيانات.", priority: 2 },
+            { termEn: "Packet Switching", termAr: "تبديل الحزم", defEn: "Messages broken into small packets sent separately.", defAr: "الرسائل تُقسم لحزم تُرسل بشكل منفصل.", priority: 2 },
+            { termEn: "Store-and-Forward", termAr: "التخزين والتمرير", defEn: "Entire packet must arrive at router before sent on next link.", defAr: "يجب وصول الحزمة كاملة للراوتر قبل إرسالها.", priority: 2 },
+            { termEn: "Packet Loss", termAr: "فقدان الحزم", defEn: "Happens when buffer is full, new arriving packets are dropped.", defAr: "يحدث عند امتلاء الذاكرة المؤقتة، تُسقط الحزم الجديدة.", priority: 2 }
+        ],
+        comps: [
+            { qEn: "Compare Circuit Switching and Packet Switching.", qAr: "قارن بين تبديل الدوائر والحزم.", pts: [
+                {en: "Circuit: Dedicated path, good for voice, costly, no delays.", ar: "الدوائر: مسار مخصص، جيد للصوت، مكلف، بلا تأخير."},
+                {en: "Packet: Shared path, efficient, delays, bad for real-time voice.", ar: "الحزم: مسار مشترك، فعّال، به تأخير، سيء للصوت المباشر."}
+            ], priority: 1 }
+        ]
+    },
+    
+    lec6: { title: "المحاضرة 6",
+        blanks: [
+            { en: "OSI model is ___ blueprint.", ar: "نموذج OSI هو مخطط (نظري).", ans: "theoretical", priority: 1 },
+            { en: "Single layer model is ___ communication between devices.", ar: "نموذج الطبقة الواحدة هو (أول) اتصال بين الأجهزة.", ans: "First", priority: 1 },
+            { en: "In two layer model application layer concerned with user interface (yes, no)?", ar: "في نموذج الطبقتين، طبقة التطبيق تهتم بواجهة المستخدم؟ (نعم).", ans: "Yes", priority: 1 },
+            { en: "Five Layer Model was created to increase ___ (QOS).", ar: "نموذج الطبقات الخمس أُنشئ لزيادة (جودة الخدمة).", ans: "Quality of Service", priority: 2 },
+            { en: "Session layer is for ___ and ___.", ar: "طبقة الجلسة (Session) لـ (التحكم في الحوار) و (فصله).", ans: "Dialogue Control, Dialogue Separation", priority: 2 },
+            { en: "Transport layer is for ___.", ar: "طبقة النقل (Transport) لـ (جودة الخدمة QOS).", ans: "Quality of Service (QOS)", priority: 2 },
+            { en: "Presentation layer is for ___ and ___.", ar: "طبقة العرض لـ (توحيد الصيغة) و (قواعد الترميز).", ans: "standardizing syntax, encoding rules", priority: 2 },
+            { en: "Layer 7 (Application) is for ___.", ar: "الطبقة 7 (التطبيق) لـ (عمليات الشبكة للتطبيقات).", ans: "Network Processes to Applications", priority: 2 },
+            { en: "Layer 6 (Presentation) is for ___.", ar: "الطبقة 6 (العرض) لـ (تمثيل البيانات).", ans: "Data Representation", priority: 2 },
+            { en: "Layer 4 (Transport) is for ___.", ar: "الطبقة 4 (النقل) لـ (الاتصالات من طرف إلى طرف).", ans: "End-to-end Connections", priority: 2 },
+            { en: "Layer 3 (Network) is for ___.", ar: "الطبقة 3 (الشبكة) لـ (العنوان وأفضل مسار).", ans: "Address and Best Path", priority: 2 },
+            { en: "Layer 2 (Data Link) is for ___.", ar: "الطبقة 2 (رابط البيانات) لـ (الوصول للوسط).", ans: "Access to Media", priority: 2 },
+            { en: "Layer 1 (Physical) is for ___.", ar: "الطبقة 1 (الفيزيائية) لـ (النقل الثنائي).", ans: "Binary Transmission", priority: 2 }
+        ],
+        points: [
+            { qEn: "List the 7 layers of the OSI Model.", qAr: "اذكر طبقات نموذج OSI السبع.", pts: [
+                {en: "1. Application", ar: "1. التطبيق"}, {en: "2. Presentation", ar: "2. العرض"},
+                {en: "3. Session", ar: "3. الجلسة"}, {en: "4. Transport", ar: "4. النقل"},
+                {en: "5. Network", ar: "5. الشبكة"}, {en: "6. Data-Link", ar: "6. رابط البيانات"},
+                {en: "7. Physical", ar: "7. الفيزيائية"}
+            ], priority: 2 },
+            { qEn: "Why use a layered model?", qAr: "لماذا نستخدم النموذج الطبقي؟", pts: [
+                {en: "Easier to teach", ar: "أسهل في التعليم"}, {en: "Changes in one layer don't affect others", ar: "التغييرات في طبقة لا تؤثر على غيرها"},
+                {en: "Different hardware/software work together", ar: "تعمل أجهزة وبرمجيات مختلفة معاً"}, {en: "Reduces complexity", ar: "يقلل التعقيد"}
+            ], priority: 2 },
+            { qEn: "What does each OSI layer do?", qAr: "ماذا تفعل كل طبقة في نموذج OSI؟", pts: [
+                {en: "Application: Network Processes to Applications", ar: "التطبيق: عمليات الشبكة للتطبيقات"},
+                {en: "Presentation: Data Representation", ar: "العرض: تمثيل البيانات"},
+                {en: "Session: Interhost Communication", ar: "الجلسة: الاتصال بين المضيفات"},
+                {en: "Transport: End-to-end Connections", ar: "النقل: الاتصالات من طرف إلى طرف"},
+                {en: "Network: Address and Best Path", ar: "الشبكة: العنوان وأفضل مسار"},
+                {en: "Data Link: Access to Media", ar: "رابط البيانات: الوصول للوسط"},
+                {en: "Physical: Binary Transmission", ar: "الفيزيائية: النقل الثنائي"}
+            ], priority: 3 }
+        ],
+        defs: [
+            { termEn: "OSI Model", termAr: "نموذج OSI", defEn: "A theoretical blueprint that helps understand how data moves between computers.", defAr: "مخطط نظري يساعد على فهم كيفية انتقال البيانات بين الحواسيب.", priority: 2 },
+            { termEn: "Single Layer Model", termAr: "نموذج الطبقة الواحدة", defEn: "The first communication between computers, hardware and software combined.", defAr: "أول اتصال بين الأجهزة، الأجهزة والبرمجيات كانت مدمجة.", priority: 2 },
+            { termEn: "Two Layer Model", termAr: "نموذج الطبقتين", defEn: "Separates application aspects from technical aspects.", defAr: "يفصل جوانب التطبيق عن الجوانب التقنية.", priority: 2 },
+            { termEn: "Five Layer Model", termAr: "نموذج الطبقات الخمس", defEn: "Added Transport layer to improve Quality of Service (QOS).", defAr: "أضاف طبقة النقل لتحسين جودة الخدمة (QOS).", priority: 2 }
+        ],
+        comps: []
+    },
+
+    lec7: { title: "المحاضرة 7",
+        blanks: [
+            { en: "Data unit at Transport layer is called ___.", ar: "وحدة البيانات في طبقة النقل تسمى (قطع/Segments).", ans: "Segments", priority: 2 },
+            { en: "Data unit at Network layer is called ___.", ar: "وحدة البيانات في طبقة الشبكة تسمى (حزم/Packets).", ans: "Packets", priority: 2 },
+            { en: "Data unit at Data Link layer is called ___.", ar: "وحدة البيانات في طبقة رابط البيانات تسمى (إطارات/Frames).", ans: "Frames", priority: 2 },
+            { en: "Data unit at Physical layer is called ___.", ar: "وحدة البيانات في الطبقة الفيزيائية تسمى (بتات/Bits).", ans: "Bits", priority: 2 },
+            { en: "Each layer contains a ___.", ar: "كل طبقة تحتوي على (PDU).", ans: "Protocol Data Unit (PDU)", priority: 2 },
+            { en: "PDUs are used for ___ contact between corresponding layers.", ar: "الـ PDU تُستخدم للاتصال (نظير لنظير) بين الطبقات المتناظرة.", ans: "peer-to-peer", priority: 2 },
+            { en: "Each layer adds its own ___ to the data during encapsulation.", ar: "كل طبقة تضيف (هيدر) خاصاً بها أثناء التغليف.", ans: "header", priority: 2 },
+            { en: "The Data Link layer adds both a ___ and a ___.", ar: "طبقة رابط البيانات تضيف (هيدر) و (مذيل).", ans: "header, trailer", priority: 2 },
+            { en: "Application layer is to ___.", ar: "طبقة التطبيق وظيفتها (السماح بالوصول لموارد الشبكة).", ans: "allow access to network resources", priority: 2 },
+            { en: "Presentation layer is to ___ data.", ar: "طبقة العرض وظيفتها (ترجمة وتشفير وضغط) البيانات.", ans: "translate, encrypt, and compress", priority: 2 },
+            { en: "Session layer is to ___ sessions.", ar: "طبقة الجلسة وظيفتها (إنشاء وإدارة وإنهاء) الجلسات.", ans: "establish, manage, and terminate", priority: 2 },
+            { en: "Network layer is to move packets from ___ to ___.", ar: "طبقة الشبكة وظيفتها نقل الحزم من (المصدر) إلى (الوجهة).", ans: "source, destination", priority: 2 }
+        ],
+        points: [
+            { qEn: "Can you tell us what are the most common protocols.", qAr: "ما هي البروتوكولات الأكثر شيوعاً؟", pts: [
+                {en: "Application: HTTP, FTP, DNS", ar: "التطبيق: HTTP, FTP, DNS"},
+                {en: "Presentation: SSL, TLS", ar: "العرض: SSL, TLS"},
+                {en: "Transport: TCP, UDP", ar: "النقل: TCP, UDP"},
+                {en: "Network: IP, ARP, ICMP", ar: "الشبكة: IP, ARP, ICMP"},
+                {en: "Data Link: PPP, Ethernet", ar: "رابط البيانات: PPP, Ethernet"}
+            ], priority: 1 },
+            { qEn: "List Data Link layer functions.", qAr: "اذكر وظائف طبقة رابط البيانات.", pts: [
+                {en: "Organizes bits into frames", ar: "تنظيم البتات في إطارات"},
+                {en: "Provides hop-to-hop delivery", ar: "توفير التسليم من عقدة إلى عقدة"},
+                {en: "Physical addressing (MAC)", ar: "العنونة الفيزيائية (MAC)"}
+            ], priority: 1 },
+            { qEn: "Summarize the function of each OSI layer.", qAr: "لخص وظيفة كل طبقة في نموذج OSI.", pts: [
+                {en: "Application: Access to network resources", ar: "التطبيق: الوصول لموارد الشبكة"},
+                {en: "Presentation: Translate, encrypt, compress data", ar: "العرض: ترجمة وتشفير وضغط"},
+                {en: "Session: Establish, manage, terminate sessions", ar: "الجلسة: إدارة الجلسات"},
+                {en: "Transport: Reliable delivery", ar: "النقل: تسليم موثوق"},
+                {en: "Network: Move packets source to destination", ar: "الشبكة: نقل الحزم"},
+                {en: "Data Link: Organize bits into frames", ar: "رابط البيانات: البتات لإطارات"},
+                {en: "Physical: Transmit bits over medium", ar: "الفيزيائية: نقل البتات"}
+            ], priority: 3 }
+        ],
+        defs: [
+            { termEn: "Protocol", termAr: "البروتوكول", defEn: "A set of rules that allows communication between computers.", defAr: "مجموعة من القواعد التي تسمح بالاتصال بين الحواسيب.", priority: 2 },
+            { termEn: "PDU (Protocol Data Unit)", termAr: "وحدة بيانات البروتوكول", defEn: "A unit found in each layer, used for peer-to-peer contact.", defAr: "وحدة موجودة في كل طبقة للاتصال بين الطبقات المتطابقة.", priority: 2 },
+            { termEn: "Encapsulation", termAr: "التغليف", defEn: "Data gets wrapped with headers as it goes down through layers.", defAr: "البيانات تُغلف بـ headers أثناء نزولها عبر الطبقات.", priority: 2 },
+            { termEn: "Decapsulation", termAr: "فك التغليف", defEn: "The receiver removes headers layer by layer to get original data.", defAr: "عكس التغليف - المستقبل يزيل الـ headers للحصول على البيانات.", priority: 2 },
+            { termEn: "Interface between layers", termAr: "الواجهة بين الطبقات", defEn: "A connection between two adjacent layers.", defAr: "اتصال بين طبقتين متجاورتين.", priority: 2 }
+        ],
+        comps: [
+            { qEn: "How does data flow through OSI layers?", qAr: "كيف تتدفق البيانات عبر طبقات OSI؟", pts: [
+                {en: "Top 3 layers handle Data", ar: "الطبقات الثلاث العليا تتعامل مع البيانات (Data)"},
+                {en: "Transport segments it", ar: "طبقة النقل تقسمها إلى قطع (Segments)"},
+                {en: "Network puts it into packets", ar: "طبقة الشبكة تضعها في حزم (Packets)"},
+                {en: "Data Link makes frames", ar: "طبقة رابط البيانات تصنع إطارات (Frames)"},
+                {en: "Physical sends bits", ar: "الطبقة الفيزيائية ترسل بتات (Bits)"}
+            ], priority: 2 }
+        ]
+    }
+
+
+};
+
+// =========================================================================
+// ⚙️ المتغيرات العالمية
+// =========================================================================
+let currentMode = ''; 
+let currentType = ''; 
+let isProfOnlyGlobal = false;
+
+// متغيرات الاختبار
+let testQuestions = [];
+let activeTestData = [];
+let scoreC = 0, scoreW = 0, testAnswered = 0, testTotal = 0;
+let isTestProfOnly = true;
+
+// =========================================================================
+// 🔄 التنقل الأساسي
+// =========================================================================
+function showView(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+}
+function goHome() { showView('home-view'); }
+function goBack(id) { showView(id); }
+
+function getTypeLabel(type) {
+    if(type==='blanks') return 'الفراغات';
+    if(type==='points') return 'العدد والقوائم';
+    if(type==='defs') return 'التعريفات';
+    if(type==='comps') return 'المقارنات';
+    if(type==='abbrevs') return 'الاختصارات';
+    return '';
+}
+
+// =========================================================================
+// 📖 القوائم ومحرك القراءة
+// =========================================================================
+function openMenu(mode, type, profOnly) {
+    currentMode = mode; currentType = type; isProfOnlyGlobal = profOnly;
+    document.getElementById('menu-title').innerText = (profOnly ? 'أسئلة الأستاذ: ' : 'جميع الأسئلة: ') + getTypeLabel(type);
+    
+    document.getElementById('test-selector-ui').style.display = 'none';
+    const lecContainer = document.getElementById('lec-btns-ui');
+    lecContainer.style.display = 'grid';
+    lecContainer.innerHTML = '';
+
+    const lectures = [1, 2, 3, 5, 6, 7];
+    let foundAny = false;
+    
+    lectures.forEach(num => {
+        let key = 'lec' + num;
+        if (DB[key] && DB[key][type]) {
+            let hasQuestions = DB[key][type].some(q => profOnly ? q.priority === 1 : true);
+            if (hasQuestions) {
+                foundAny = true;
+                lecContainer.innerHTML += `
+                    <button class="main-btn" style="flex-direction:row; justify-content:space-between;" onclick="renderReading('${key}')">
+                        <span>المحاضرة ${num}</span> <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                `;
+            }
+        }
+    });
+    
+    if(!foundAny) {
+        lecContainer.innerHTML = `<div style="text-align:center; padding:20px; font-weight:bold; color:var(--muted);">لا توجد أسئلة من هذا الصنف حالياً في هذا القسم.</div>`;
+    }
+    showView('menu-view');
+}
+
+function openGlobalAbbrevs() {
+    currentMode = 'read'; currentType = 'abbrevs';
+    document.getElementById('content-title').innerText = "جميع الاختصارات الشاملة";
+    document.getElementById('test-smart-stats').style.display = 'none';
+    
+    const container = document.getElementById('question-container');
+    container.innerHTML = '';
+
+    DB.abbrevs.forEach((item, idx) => {
+        container.innerHTML += `
+            <div class="card priority-3" id="card-${idx}">
+                <div class="card-header"><span class="badge" style="background:var(--primary); color:white;">اختصار ${idx+1}</span></div>
+                <div class="text-en" style="font-size:1.4rem; color:var(--secondary);">${item.en}</div>
+                <div class="text-ar" style="font-size:1.1rem; color:var(--dark); margin-top:5px; border-top:1px dashed var(--border); padding-top:10px;">${item.ar}</div>
+                <div class="pro-frame"><button class="pro-btn trans-btn" onclick="toggleCardTrans('card-${idx}')"><i class="fa-solid fa-language"></i> إظهار الترجمة / إخفاءها</button></div>
+            </div>
+        `;
+    });
+    showView('content-view');
+}
+
+function renderReading(lecKey) {
+    document.getElementById('content-title').innerText = DB[lecKey].title + " - " + getTypeLabel(currentType);
+    document.getElementById('test-smart-stats').style.display = 'none';
+    
+    const container = document.getElementById('question-container');
+    container.innerHTML = '';
+
+    let data = DB[lecKey][currentType].filter(q => isProfOnlyGlobal ? q.priority === 1 : true);
+    data.sort((a, b) => a.priority - b.priority);
+
+    data.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = `card priority-${item.priority}`;
+        card.id = `card-${idx}`;
+        
+        let badgeHTML = item.priority === 1 ? `<span class="badge prof"><i class="fa-solid fa-star"></i> أسئلة الأستاذ</span>` : 
+                        item.priority === 2 ? `<span class="badge norm" style="background:#e0f2fe; color:#075985;"><i class="fa-solid fa-fire"></i> مقترح مهم</span>` : '';
+
+        let html = `<div class="card-header"><span class="badge" style="background:var(--primary); color:white;">سؤال ${idx+1}</span> ${badgeHTML}</div><div class="card-content">`;
+
+        if (currentType === 'blanks') {
+            let filledQ = item.en;
+            if(filledQ.includes('___')) {
+                let ansArr = item.ans.split(',');
+                ansArr.forEach(a => { filledQ = filledQ.replace('___', `<span style="color:var(--danger); font-weight:900; border-bottom:2px solid var(--danger);"> ${a.trim()} </span>`); });
+            } else {
+                filledQ += `<br><span style="color:var(--danger); font-weight:900;">الجواب: ${item.ans}</span>`;
+            }
+            html += `<div class="text-en">${filledQ}</div><div class="text-ar">${item.ar}</div>`;
+            
+        } else if (currentType === 'defs') {
+            html += `<div class="text-en" style="color:var(--secondary); font-size:1.3rem;">${item.termEn}</div>
+                     <div class="text-ar" style="color:var(--secondary); font-size:1.2rem;">${item.termAr}</div>
+                     <div class="text-en" style="margin-top:8px;">${item.defEn}</div>
+                     <div class="text-ar" style="margin-top:8px;">${item.defAr}</div>`;
+                     
+        } else if (currentType === 'points' || currentType === 'comps') {
+            html += `<div class="text-en" style="margin-bottom:10px;">${item.qEn}</div>
+                     <div class="text-ar" style="margin-bottom:10px;">${item.qAr}</div>
+                     <ul class="points-list" id="list-${idx}">`;
+            item.pts.forEach((p, pIdx) => {
+                html += `<li class="point-item" id="pt-${idx}-${pIdx}"><span class="point-num">${pIdx+1}</span><div style="flex-grow:1;"><div class="text-en">${p.en}</div><div class="text-ar">${p.ar}</div></div></li>`;
+            });
+            html += `</ul>`;
+        }
+        
+        html += `</div><div class="pro-frame">`;
+        
+        if (currentType === 'points' || currentType === 'comps') {
+            html += `<div class="pro-controls">
+                        <button class="pro-btn" onclick="showAllPoints('${idx}')"><i class="fa-solid fa-eye"></i> إظهار الكل</button>
+                        <button class="pro-btn" onclick="showNextPoint('${idx}')"><i class="fa-solid fa-plus"></i> إظهار سطر</button>
+                        <button class="pro-btn" onclick="hideLastPoint('${idx}')"><i class="fa-solid fa-minus"></i> مسح سطر</button>
+                        <button class="pro-btn" onclick="hideAllPoints('${idx}')"><i class="fa-solid fa-eye-slash"></i> إخفاء الكل</button>
+                    </div>`;
+        }
+        html += `<button class="pro-btn trans-btn" onclick="toggleCardTrans('card-${idx}')"><i class="fa-solid fa-language"></i> ترجمة ${currentType==='blanks'||currentType==='defs'?'السؤال':'(للسطور الظاهرة)'}</button></div>`;
+        
+        card.innerHTML = html;
+        container.appendChild(card);
+    });
+
+    showView('content-view');
+}
+
+function toggleCardTrans(cardId) { document.getElementById(cardId).classList.toggle('translated'); }
+function showAllPoints(idx) { document.querySelectorAll(`#list-${idx} .point-item`).forEach(li => li.classList.add('visible')); }
+function hideAllPoints(idx) { document.querySelectorAll(`#list-${idx} .point-item`).forEach(li => li.classList.remove('visible')); }
+function showNextPoint(idx) {
+    const items = document.querySelectorAll(`#list-${idx} .point-item`);
+    for(let li of items) { if(!li.classList.contains('visible')) { li.classList.add('visible'); break; } }
+}
+function hideLastPoint(idx) {
+    const items = Array.from(document.querySelectorAll(`#list-${idx} .point-item`)).reverse();
+    for(let li of items) { if(li.classList.contains('visible')) { li.classList.remove('visible'); break; } }
+}
+
+// =========================================================================
+// 🚀 محرك الاختبار الذكي (نظام التمرير Scroll)
+// =========================================================================
+function openTestSelector(type) {
+    currentMode = 'test'; currentType = type;
+    document.getElementById('menu-title').innerText = 'إعداد الاختبار: ' + getTypeLabel(type);
+    document.getElementById('lec-btns-ui').style.display = 'none';
+    const selectorUi = document.getElementById('test-selector-ui');
+    selectorUi.style.display = 'block';
+    
+    const checkboxesDiv = document.getElementById('lec-checkboxes');
+    checkboxesDiv.innerHTML = '';
+    const lectures = [1, 2, 3, 5, 6, 7];
+    lectures.forEach(num => {
+        checkboxesDiv.innerHTML += `<label class="checkbox-label"><input type="checkbox" value="lec${num}" class="lec-check"> المحاضرة ${num}</label>`;
+    });
+    showView('menu-view');
+}
+
+function startTest() {
+    const selectedLecs = Array.from(document.querySelectorAll('.lec-check:checked')).map(cb => cb.value);
+    if(selectedLecs.length === 0) { alert('الرجاء تحديد محاضرة واحدة على الأقل!'); return; }
+    
+    testQuestions = [];
+    selectedLecs.forEach(lec => {
+        if(DB[lec] && DB[lec][currentType]) { testQuestions = testQuestions.concat(DB[lec][currentType]); }
+    });
+
+    isTestProfOnly = true; // وضع الأستاذ افتراضياً
+    updateTestFilterUI();
+    prepareTest();
+    showView('content-view');
+}
+
+function toggleTestFilter() {
+    isTestProfOnly = !isTestProfOnly;
+    updateTestFilterUI();
+    prepareTest();
+}
+
+function updateTestFilterUI() {
+    const btn = document.getElementById('filter-btn');
+    const txt = document.getElementById('filter-text');
+    if(isTestProfOnly) {
+        btn.className = 'filter-btn f-prof'; txt.innerText = 'أسئلة الأستاذ فقط';
+    } else {
+        btn.className = 'filter-btn f-shuffle'; txt.innerText = 'عرض جميع الأسئلة';
+    }
+}
+
+function shuffleArray(arr) { return arr.sort(() => 0.5 - Math.random()); }
+
+function prepareTest() {
+    let filteredData = testQuestions.filter(q => isTestProfOnly ? q.priority === 1 : true);
+    activeTestData = shuffleArray([...filteredData]);
+    
+    scoreC = 0; scoreW = 0; testAnswered = 0; testTotal = activeTestData.length;
+    
+    document.getElementById('content-title').innerText = 'وضع الاختبار (' + getTypeLabel(currentType) + ')';
+    document.getElementById('test-smart-stats').style.display = 'flex';
+    updateTestStatsUI();
+    
+    renderTestScrollCards();
+}
+
+function shuffleAndRenderTest() { prepareTest(); }
+
+function updateTestStatsUI() {
+    document.getElementById('stat-total').innerText = testTotal;
+    document.getElementById('stat-answered').innerText = testAnswered;
+    document.getElementById('stat-c').innerText = scoreC;
+    document.getElementById('stat-w').innerText = scoreW;
+    
+    let percent = testAnswered === 0 ? 0 : Math.round((scoreC / testAnswered) * 100);
+    const percText = document.getElementById('stat-percent');
+    percText.innerText = percent + '%';
+    
+    if(percent >= 80) percText.style.color = 'var(--success)';
+    else if(percent >= 50) percText.style.color = 'var(--accent)';
+    else percText.style.color = 'var(--danger)';
+    
+    let progressWidth = testTotal === 0 ? 0 : (testAnswered / testTotal) * 100;
+    document.getElementById('stat-progress-bar').style.width = progressWidth + '%';
+}
+
+// بناء الكروت لنظام التمرير
+function renderTestScrollCards() {
+    const container = document.getElementById('question-container');
+    container.innerHTML = '';
+    
+    if(testTotal === 0) {
+        container.innerHTML = '<div style="text-align:center; padding:30px; font-weight:bold;">لا توجد أسئلة متوفرة في هذا النطاق.</div>';
+        return;
+    }
+
+    activeTestData.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = `card priority-${item.priority}`;
+        card.id = `tcard-${idx}`;
+        
+        let badgeHTML = item.priority === 1 ? `<span class="badge prof"><i class="fa-solid fa-star"></i> أستاذ</span>` : '';
+        let html = `<div class="card-header"><span class="badge" style="background:var(--primary); color:white;">سؤال ${idx+1}</span> ${badgeHTML}</div><div class="card-content">`;
+
+        if (currentType === 'blanks') {
+            let qText = item.en;
+            if(qText.includes('___')) { qText = qText.replace(/___/g, `<span class="blank-space tblank-${idx}">........</span>`); } 
+            else { qText += ` <br> <span class="blank-space tblank-${idx}">........</span>`; }
+
+            html += `<div class="text-en" style="line-height:2;">${qText}</div><div class="text-ar" style="line-height:2;">${item.ar}</div></div>
+                     <div class="pro-frame">
+                        <button class="pro-btn" id="reveal-btn-${idx}" style="width:100%; justify-content:center; background:var(--bg); border-color:var(--secondary); color:var(--secondary); font-size:1.1rem; padding:12px;" onclick="revealTestBlank('${idx}', '${item.ans}')">
+                            <i class="fa-solid fa-eye"></i> إظهار الجواب
+                        </button>
+                        <div id="eval-sec-${idx}" style="display:none;">
+                            <div style="text-align:center; margin-top:10px; font-weight:800;">هل كنت تعرف الإجابة؟</div>
+                            <div class="eval-btns">
+                                <button class="eval-btn eval-correct" onclick="evalTestCard('${idx}', true)"><i class="fa-solid fa-check"></i> صح</button>
+                                <button class="eval-btn eval-wrong" onclick="evalTestCard('${idx}', false)"><i class="fa-solid fa-xmark"></i> خطأ</button>
+                            </div>
+                        </div>
+                        <button class="pro-btn trans-btn" style="margin-top:12px;" onclick="toggleCardTrans('tcard-${idx}')"><i class="fa-solid fa-language"></i> ترجمة السؤال</button>
+                     </div>`;
+        } 
+        else if (currentType === 'defs') {
+            html += `<div class="text-en" style="color:var(--secondary); font-size:1.3rem;">${item.termEn}</div><div class="text-ar" style="color:var(--secondary); font-size:1.2rem;">${item.termAr}</div>
+                     <div id="def-ans-${idx}" style="display:none; margin-top:15px; border-top:1px dashed var(--border); padding-top:10px;">
+                        <div class="text-en">${item.defEn}</div><div class="text-ar">${item.defAr}</div>
+                     </div></div>
+                     <div class="pro-frame">
+                        <button class="pro-btn" id="reveal-btn-${idx}" style="width:100%; justify-content:center; padding:10px;" onclick="revealTestDef('${idx}')"><i class="fa-solid fa-eye"></i> إظهار التعريف</button>
+                        <div id="eval-sec-${idx}" style="display:none;" class="eval-btns">
+                            <button class="eval-btn eval-correct" onclick="evalTestCard('${idx}', true)"><i class="fa-solid fa-check"></i> حفظته صح</button>
+                            <button class="eval-btn eval-wrong" onclick="evalTestCard('${idx}', false)"><i class="fa-solid fa-xmark"></i> نسيته</button>
+                        </div>
+                        <button class="pro-btn trans-btn" style="margin-top:12px;" onclick="toggleCardTrans('tcard-${idx}')"><i class="fa-solid fa-language"></i> ترجمة</button>
+                     </div>`;
+        }
+        else if (currentType === 'points' || currentType === 'comps') {
+            html += `<div class="text-en" style="margin-bottom:10px;">${item.qEn}</div><div class="text-ar" style="margin-bottom:10px;">${item.qAr}</div>
+                     <ul class="points-list" id="list-${idx}">`;
+            item.pts.forEach((p, pIdx) => {
+                html += `<li class="point-item" id="pt-${idx}-${pIdx}"><span class="point-num">${pIdx+1}</span><div style="flex-grow:1;"><div class="text-en">${p.en}</div><div class="text-ar">${p.ar}</div></div></li>`;
+            });
+            html += `</ul></div>
+                     <div class="pro-frame" id="pro-frame-${idx}">
+                        <div class="pro-controls">
+                            <button class="pro-btn" onclick="showAllPoints('${idx}')"><i class="fa-solid fa-eye"></i> إظهار الكل</button>
+                            <button class="pro-btn" onclick="showNextPoint('${idx}')"><i class="fa-solid fa-plus"></i> إظهار سطر</button>
+                        </div>
+                        <div class="eval-btns" id="eval-sec-${idx}">
+                            <button class="eval-btn eval-correct" onclick="evalTestCard('${idx}', true)"><i class="fa-solid fa-check"></i> حفظتها صح</button>
+                            <button class="eval-btn eval-wrong" onclick="evalTestCard('${idx}', false)"><i class="fa-solid fa-xmark"></i> نسيتها</button>
+                        </div>
+                        <button class="pro-btn trans-btn" style="margin-top:12px;" onclick="toggleCardTrans('tcard-${idx}')"><i class="fa-solid fa-language"></i> ترجمة (للسطور الظاهرة فقط)</button>
+                     </div>`;
+        }
+
+        card.innerHTML = html;
+        container.appendChild(card);
+    });
+}
+
+function revealTestBlank(idx, ansText) {
+    document.getElementById(`reveal-btn-${idx}`).style.display = 'none';
+    const blanks = document.querySelectorAll(`.tblank-${idx}`);
+    blanks.forEach(b => { b.innerText = ansText; b.classList.add('revealed'); });
+    document.getElementById(`eval-sec-${idx}`).style.display = 'block';
+}
+
+function revealTestDef(idx) {
+    document.getElementById(`reveal-btn-${idx}`).style.display = 'none';
+    document.getElementById(`def-ans-${idx}`).style.display = 'block';
+    document.getElementById(`eval-sec-${idx}`).style.display = 'flex';
+}
+
+function evalTestCard(idx, isCorrect) {
+    const card = document.getElementById(`tcard-${idx}`);
+    if (card.classList.contains('answered') || card.classList.contains('answered-wrong')) return; // لمنع التكرار
+
+    if(isCorrect) {
+        scoreC++;
+        card.classList.add('answered');
+    } else {
+        scoreW++;
+        card.classList.add('answered-wrong');
+    }
+    
+    testAnswered++;
+    updateTestStatsUI();
+
+    // تعطيل أزرار التقييم لهذه البطاقة
+    const evalBtns = document.getElementById(`eval-sec-${idx}`).querySelectorAll('button');
+    evalBtns.forEach(b => b.disabled = true);
+    
+    // إظهار الحل تلقائياً إذا كان من نوع النقاط (في حال نسي المستخدم كشفها كلها)
+    if(currentType === 'points' || currentType === 'comps') {
+        showAllPoints(idx);
+    }
+}
+
+</script>
+</body>
+</html>
